@@ -32,9 +32,10 @@ const parseStory = (s) => ({
   instructions:  JSON.parse(s.instructions),
 });
 
-// Active stories (last 24h) grouped by user — for the stories bar.
-// Restricted to the user themselves + accepted-following relationships,
-// matching the home feed's privacy model.
+// Active stories (last 48h) grouped by user — for the stories bar.
+// After the 48h window the story stops appearing in the stories bar, but the
+// underlying record is preserved indefinitely so saved_recipes still resolve
+// and anyone who saved the recipe keeps it in their recipe book.
 router.get('/grouped', auth, async (req, res) => {
   try {
     const stories = await db.prepare(`
@@ -49,7 +50,7 @@ router.get('/grouped', auth, async (req, res) => {
       LEFT JOIN saved_recipes sr ON sr.story_id = s.id AND sr.user_id = ?
       LEFT JOIN story_likes   sl ON sl.story_id = s.id AND sl.user_id = ?
       WHERE s.deleted_at IS NULL
-        AND s.created_at > datetime('now', '-1 day')
+        AND s.created_at > datetime('now', '-2 days')
         AND s.expires_at > datetime('now')
         AND (
           s.user_id = ?
