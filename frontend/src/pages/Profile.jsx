@@ -8,6 +8,7 @@ import StoryViewer from '../components/StoryViewer';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import { getAlcohol, getAlcoholLabel, ALCOHOL_TYPES } from '../utils';
+import { compressImage } from '../lib/compressImage';
 import api from '../api';
 
 export default function Profile() {
@@ -73,8 +74,10 @@ export default function Profile() {
   const handleAvatarUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    // Avatars appear in many lists — compress small (≤400px, ~200KB).
+    const compressed = await compressImage(file, { maxDimension: 400, targetBytes: 250_000 });
     const fd = new FormData();
-    fd.append('avatar', file);
+    fd.append('avatar', compressed);
     const res = await api.put('/users/me/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
     updateUser({ ...me, avatar: res.data.avatar });
     setProfile(p => ({ ...p, avatar: res.data.avatar }));

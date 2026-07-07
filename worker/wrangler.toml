@@ -1,0 +1,19 @@
+name = "mixsocial"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 database binding (env.DB)
+[[d1_databases]]
+binding = "DB"
+database_name = "mixsocial-db"
+database_id = "1d461f18-7525-48f3-be2f-fce6536f2a2f"
+
+# Static frontend assets. /api/* always hits the Worker first; everything else
+# is served from the built files, with index.html returned for unknown routes
+# (client-side React Router).
+[assets]
+directory = "../frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]

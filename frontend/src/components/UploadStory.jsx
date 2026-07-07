@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Plus, Minus, Upload, ChevronDown } from 'lucide-react';
 import { ALCOHOL_TYPES } from '../utils';
 import { useLang } from '../context/LangContext';
+import { compressImage } from '../lib/compressImage';
 import api from '../api';
 
 const EMPTY_INGREDIENT = { name: '', amount: '', unit: 'ml' };
@@ -74,7 +75,11 @@ export default function UploadStory({ onClose, onUploaded }) {
     setError('');
     try {
       const fd = new FormData();
-      if (image) fd.append('image', image);
+      if (image) {
+        // Compress in-browser so any phone photo fits the DB storage limit.
+        const compressed = await compressImage(image);
+        fd.append('image', compressed);
+      }
       fd.append('cocktail_name', form.cocktail_name);
       fd.append('description', form.description);
       fd.append('alcohol_types', JSON.stringify(form.alcohol_types));
