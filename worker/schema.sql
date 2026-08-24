@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  google_sub TEXT DEFAULT NULL,
   avatar TEXT DEFAULT NULL,
   bio TEXT DEFAULT '',
   followers_count INTEGER DEFAULT 0,
@@ -113,3 +114,4 @@ CREATE INDEX IF NOT EXISTS idx_story_views_story   ON story_views(story_id);
 CREATE INDEX IF NOT EXISTS idx_saved_recipes_story ON saved_recipes(story_id);
 CREATE INDEX IF NOT EXISTS idx_follows_following   ON follows(following_id);
 CREATE INDEX IF NOT EXISTS idx_users_username      ON users(username);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub);

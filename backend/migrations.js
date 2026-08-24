@@ -39,6 +39,15 @@ async function addPasswordChangedAtColumn() {
   }
 }
 
+async function addGoogleSubColumn() {
+  const cols = await db.prepare("PRAGMA table_info(users)").all();
+  if (!cols.some(c => c.name === 'google_sub')) {
+    await db.prepare('ALTER TABLE users ADD COLUMN google_sub TEXT DEFAULT NULL').run();
+    console.log('🧹 Migration: added Google account identifier column');
+  }
+  await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)').run();
+}
+
 async function extendExistingStoryLifetime() {
   const result = await db.prepare(`
     UPDATE stories
@@ -55,6 +64,7 @@ async function runAll() {
   try { await removeSelfViews();              } catch (err) { console.error('Migration removeSelfViews:',              err.message); }
   try { await extendExistingStoryLifetime();  } catch (err) { console.error('Migration extendExistingStoryLifetime:',  err.message); }
   try { await addPasswordChangedAtColumn();   } catch (err) { console.error('Migration addPasswordChangedAtColumn:',   err.message); }
+  try { await addGoogleSubColumn();            } catch (err) { console.error('Migration addGoogleSubColumn:',            err.message); }
   try { await addFollowStatusColumn();        } catch (err) { console.error('Migration addFollowStatusColumn:',        err.message); }
 }
 

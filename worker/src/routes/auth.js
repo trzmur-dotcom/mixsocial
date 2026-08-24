@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { sign } from 'hono/jwt';
 import { hashPassword, verifyPassword } from '../lib/password.js';
 import { invalidatePwdCache } from '../middleware/auth.js';
+import { verifyGoogleIdToken } from '../lib/googleAuth.js';
 
 const auth = new Hono();
 
@@ -16,7 +17,80 @@ function makeToken(userId, secret) {
 
 auth.get('/health', (c) => c.json({ status: 'ok' }));
 
+auth.get('/google/config', (c) => {
+  const clientId = c.env.GOOGLE_CLIENT_ID || '';
+  return c.json({ enabled: Boolean(clientId), clientId });
+});
+
+function cleanUsername(name, email) {
+  const fallback = email.split('@')[0] || 'MixSocial User';
+  const cleaned = (name || fallback).normalize('NFKC').replace(/[^\p{L}\p{N}_ ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return (cleaned.length >= 3 ? cleaned : 'MixSocial User').slice(0, 30);
+}
+
+async function uniqueUsername(db, name, email) {
+  const base = cleanUsername(name, email);
+  for (let i = 0; i < 100; i += 1) {
+    const suffix = i ? `_${i + 1}` : '';
+    const candidate = `${base.slice(0, 30 - suffix.length)}${suffix}`;
+    if (!await db.get('SELECT id FROM users WHERE username = ?', candidate)) return candidate;
+  }
+  return `mixsocial_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+}
+
+async function ensureGoogleAuthSchema(db) {
+  const columns = await db.all('PRAGMA table_info(users)');
+  if (!columns.some((column) => column.name === 'google_sub')) {
+    try { await db.run('ALTER TABLE users ADD COLUMN google_sub TEXT DEFAULT NULL'); }
+    catch (err) { if (!/duplicate column/i.test(err.message || '')) throw err; }
+  }
+  await db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)');
+}
+
+auth.post('/google', async (c) => {
+  if (!c.env.GOOGLE_CLIENT_ID) return c.json({ error: 'Google sign-in is not configured' }, 503);
+  const db = c.get('db');
+  try {
+    const { credential } = await c.req.json().catch(() => ({}));
+    const googleUser = await verifyGoogleIdToken(credential, c.env.GOOGLE_CLIENT_ID);
+    await ensureGoogleAuthSchema(db);
+    let user = await db.get(
+      'SELECT id, username, email, avatar, bio, followers_count, following_count, google_sub FROM users WHERE google_sub = ?', googleUser.sub
+    );
+    if (!user) {
+      user = await db.get(
+        'SELECT id, username, email, avatar, bio, followers_count, following_count, google_sub FROM users WHERE email = ?', googleUser.email
+      );
+      if (user?.google_sub && user.google_sub !== googleUser.sub) return c.json({ error: 'This email is already linked to another Google account' }, 409);
+      if (user) {
+        await db.run(`
+          UPDATE users SET google_sub = ?, avatar = CASE WHEN avatar IS NULL OR avatar = '' THEN ? ELSE avatar END WHERE id = ?
+        `, googleUser.sub, googleUser.picture, user.id);
+      } else {
+        const username = await uniqueUsername(db, googleUser.name, googleUser.email);
+        const unusablePassword = await hashPassword(crypto.randomUUID() + crypto.randomUUID());
+        const result = await db.run(`
+          INSERT INTO users (username, email, password_hash, avatar, google_sub) VALUES (?, ?, ?, ?, ?)
+        `, username, googleUser.email, unusablePassword, googleUser.picture, googleUser.sub);
+        user = { id: result.lastInsertRowid };
+      }
+    }
+
+    const safeUser = await db.get(`
+      SELECT id, username, email, avatar, bio, followers_count, following_count, is_demo, created_at FROM users WHERE id = ?
+    `, user.id);
+    const token = await makeToken(safeUser.id, c.env.JWT_SECRET);
+    return c.json({ token, user: safeUser });
+  } catch (err) {
+    console.warn('[google-auth]', err.message);
+    return c.json({ error: 'Google sign-in failed. Please try again.' }, 401);
+  }
+});
+
 auth.post('/register', async (c) => {
+  if (c.env.ENABLE_PASSWORD_AUTH !== 'true') {
+    return c.json({ error: 'Password sign-in is no longer available. Continue with Google.' }, 410);
+  }
   const db = c.get('db');
   const { username, email, password } = await c.req.json().catch(() => ({}));
 
@@ -55,6 +129,9 @@ auth.post('/register', async (c) => {
 });
 
 auth.post('/login', async (c) => {
+  if (c.env.ENABLE_PASSWORD_AUTH !== 'true') {
+    return c.json({ error: 'Password sign-in is no longer available. Continue with Google.' }, 410);
+  }
   const db = c.get('db');
   const { email, password } = await c.req.json().catch(() => ({}));
 
@@ -84,6 +161,9 @@ auth.post('/login', async (c) => {
 const RESET_TTL_MS = 30 * 60 * 1000;
 
 auth.post('/forgot-password', async (c) => {
+  if (c.env.ENABLE_PASSWORD_AUTH !== 'true') {
+    return c.json({ error: 'Password sign-in is no longer available. Continue with Google.' }, 410);
+  }
   const db = c.get('db');
   const { email } = await c.req.json().catch(() => ({}));
   if (typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email))
@@ -105,6 +185,9 @@ auth.post('/forgot-password', async (c) => {
 });
 
 auth.post('/reset-password', async (c) => {
+  if (c.env.ENABLE_PASSWORD_AUTH !== 'true') {
+    return c.json({ error: 'Password sign-in is no longer available. Continue with Google.' }, 410);
+  }
   const db = c.get('db');
   const { token, password } = await c.req.json().catch(() => ({}));
   if (typeof token !== 'string' || token.length < 32 || token.length > 128)

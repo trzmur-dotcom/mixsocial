@@ -96,6 +96,7 @@ async function bootstrap() {
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
+      google_sub TEXT DEFAULT NULL,
       avatar TEXT DEFAULT NULL,
       bio TEXT DEFAULT '',
       followers_count INTEGER DEFAULT 0,

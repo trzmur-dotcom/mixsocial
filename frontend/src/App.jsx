@@ -7,6 +7,8 @@ import Explore from './pages/Explore';
 import Profile from './pages/Profile';
 import RecipeBook from './pages/RecipeBook';
 import Login from './pages/Login';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import BottomNav from './components/BottomNav';
 
 function AppRoutes() {
@@ -21,6 +23,8 @@ function AppRoutes() {
   if (!user) return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
@@ -32,6 +36,8 @@ function AppRoutes() {
         <Route path="/explore" element={<Explore />} />
         <Route path="/profile/:id" element={<Profile />} />
         <Route path="/recipes" element={<RecipeBook />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <BottomNav />
