@@ -38,13 +38,16 @@ export const getAvatarGradient = (id) => avatarGradients[(id - 1) % avatarGradie
 
 // Localized relative time — pass lang from useLang()
 export const timeAgo = (dateStr, lang = 'en') => {
-  const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return '';
+  const diff = (Date.now() - date.getTime()) / 1000;
   if (lang === 'he') {
     if (diff < 60)      return 'עכשיו';
-    if (diff < 3600)    return `לפני ${Math.floor(diff / 60)} דק'`;
-    if (diff < 86400)   return `לפני ${Math.floor(diff / 3600)} שע'`;
-    if (diff < 604800)  return `לפני ${Math.floor(diff / 86400)} ימים`;
-    return new Date(dateStr).toLocaleDateString('he-IL');
+    const relative = new Intl.RelativeTimeFormat('he-IL', { numeric: 'auto' });
+    if (diff < 3600)   return relative.format(-Math.floor(diff / 60), 'minute');
+    if (diff < 86400)  return relative.format(-Math.floor(diff / 3600), 'hour');
+    if (diff < 604800) return relative.format(-Math.floor(diff / 86400), 'day');
+    return date.toLocaleDateString('he-IL');
   }
   if (diff < 60)      return 'just now';
   if (diff < 3600)    return `${Math.floor(diff / 60)}m ago`;
