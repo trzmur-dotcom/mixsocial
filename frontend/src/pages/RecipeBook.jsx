@@ -115,7 +115,7 @@ export default function RecipeBook() {
               <Wine size={16} />
               <span>{barMode ? t('showingBarRecipes') : t('filterByBar')}</span>
               {barMode && (
-                <span className="ml-auto text-xs px-2 py-0.5 rounded-full"
+                <span className="ms-auto text-xs px-2 py-0.5 rounded-full"
                       style={{ background: 'rgba(139,92,246,0.3)', color: '#a78bfa' }}>
                   {myBar.length} {t('spirits')}
                 </span>
