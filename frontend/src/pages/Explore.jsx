@@ -134,16 +134,18 @@ export default function Explore() {
       <div className="sticky top-0 z-30 px-4 pt-4 pb-3"
            style={{ background: 'rgba(8,8,16,0.95)', backdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <div className="relative mb-3">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-white/30" />
           <input
             type="text"
             placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
             value={query}
             onChange={e => handleQueryChange(e.target.value)}
-            style={{ paddingLeft: '2.75rem', paddingRight: query ? '2.75rem' : '1rem', borderRadius: '16px' }}
+            style={{ paddingInlineStart: '2.75rem', paddingInlineEnd: query ? '2.75rem' : '1rem', borderRadius: '16px' }}
           />
           {query && (
-            <button className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
+            <button className="absolute end-4 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
+                    aria-label={lang === 'he' ? 'ניקוי החיפוש' : 'Clear search'}
                     onClick={() => { setQuery(''); setUserResults([]); }}>
               <X size={16} />
             </button>
@@ -176,7 +178,7 @@ export default function Explore() {
               }
             >
               {a.emoji} {getAlcoholLabel(a.key, lang)}
-              {idx === 0 && topKey && <span style={{ marginLeft: 1 }}>🔥</span>}
+              {idx === 0 && topKey && <span style={{ marginInlineStart: 1 }}>🔥</span>}
             </button>
           ))}
         </div>
@@ -232,8 +234,8 @@ export default function Explore() {
             {query
               ? `${t('noResults')} "${query}"`
               : activeFilter
-                ? (lang === 'he' ? `אין עדיין קוקטיילים עם ${getAlcoholLabel(activeFilter, lang)} — היה הראשון!` : `No cocktails with ${getAlcoholLabel(activeFilter, lang)} yet — be the first!`)
-                : (lang === 'he' ? 'עוד אין קוקטיילים — היה הראשון לשתף!' : 'No cocktails yet — be the first to share!')
+                ? (lang === 'he' ? `עדיין אין קוקטיילים עם ${getAlcoholLabel(activeFilter, lang)}.` : `No cocktails with ${getAlcoholLabel(activeFilter, lang)} yet — be the first!`)
+                : (lang === 'he' ? 'עוד אין כאן קוקטיילים. אפשר לפרסם את הראשון!' : 'No cocktails yet — be the first to share!')
             }
           </p>
         </div>
@@ -274,7 +276,7 @@ export default function Explore() {
                     <div style={{ position: 'absolute', top: 6, right: 6,
                                   background: 'rgba(139,92,246,0.85)', borderRadius: 999,
                                   fontSize: 9, fontWeight: 700, color: '#fff', padding: '2px 6px' }}>
-                      {lang === 'he' ? 'גלה' : 'New'}
+                      {lang === 'he' ? 'חדש' : 'New'}
                     </div>
                   )}
 
