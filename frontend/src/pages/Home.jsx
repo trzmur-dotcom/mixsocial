@@ -199,7 +199,7 @@ export default function Home() {
             className="btn-primary px-5 py-2.5 text-sm"
             style={{ borderRadius: '12px' }}
           >
-            {lang === 'he' ? 'לעמוד גלה' : 'Open Explore'}
+            {lang === 'he' ? 'לגילוי קוקטיילים' : 'Open Explore'}
           </button>
         </div>
       ) : (
