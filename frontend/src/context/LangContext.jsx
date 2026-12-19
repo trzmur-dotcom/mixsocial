@@ -104,9 +104,9 @@ const translations = {
   },
   he: {
     // Nav
-    home: 'בית', explore: 'גלה', recipes: 'מתכונים', profile: 'פרופיל',
+    home: 'בית', explore: 'גילוי', recipes: 'מתכונים', profile: 'פרופיל',
     // Feed
-    yourStory: 'הקוקטיל שלך',
+    yourStory: 'הקוקטייל שלך',
     pairsWith: 'משתלב עם:',
     save: 'שמור', saved: 'נשמר',
     views: 'צפיות',
@@ -116,29 +116,29 @@ const translations = {
     ingredients: 'מצרכים',
     instructions: 'הוראות הכנה',
     snackPairing: 'המלצת נשנוש',
-    rateCocktail: 'דרג את הקוקטייל',
-    howMuchLoved: 'כמה אהבת אותו?',
+    rateCocktail: 'דירוג הקוקטייל',
+    howMuchLoved: 'איך היה הקוקטייל?',
     skipRating: 'דלג על הדירוג',
     // Recipe book
     recipeBook: 'ספר מתכונים',
     myBar: 'הבר שלי',
     manageMyBar: 'נהל את הבר שלי',
-    showingBarRecipes: '✓ מציג מתכונים שאני יכול להכין',
+    showingBarRecipes: '✓ מתכונים שמשתמשים במשקאות מהבר שלי',
     filterByBar: 'סנן לפי מה שיש לי בבית',
-    sortBy: 'מיין:',
+    sortBy: 'מיון:',
     recentlySaved: 'נשמר לאחרונה',
     highestRated: 'דירוג גבוה',
     noRecipesEmpty: 'ספר המתכונים שלך ריק',
-    noRecipesFilter: 'אין מתכונים לפילטר זה',
-    startSaving: 'שמור קוקטיילים מהפיד כדי לבנות את האוסף שלך',
-    viewRecipe: 'צפה במתכון',
+    noRecipesFilter: 'לא נמצאו מתכונים שמתאימים לסינון',
+    startSaving: 'אפשר לשמור קוקטיילים מהפיד ולהתחיל לבנות אוסף אישי',
+    viewRecipe: 'למתכון',
     remove: 'הסר',
     rate: 'דרג',
     spirits: 'משקאות',
     // Profile
-    followers: 'עוקבים', following: 'עוקב אחרי',
+    followers: 'עוקבים', following: 'במעקב',
     editBio: 'ערוך ביו', addBio: '+ הוסף ביו',
-    follow: 'עקוב', following_btn: 'עוקב',
+    follow: 'מעקב', following_btn: 'עוקב',
     savedRecipesCount: 'מתכונים',
     // Upload
     newStory: 'סטורי קוקטייל חדש',
@@ -158,7 +158,7 @@ const translations = {
     next: 'הבא →', back: '→ חזרה',
     // My bar
     myBarTitle: 'הבר שלי',
-    myBarHint: 'ספר לנו מה יש לך בבר ונציג לך קוקטיילים שאתה יכול להכין עכשיו 🍹',
+    myBarHint: 'בחרו מה יש בבר שלכם כדי למצוא מתכונים שמשתמשים במשקאות שבחרתם 🍹',
     saveBar: 'שמור את הבר שלי',
     // Explore
     searchPlaceholder: 'חפש קוקטיילים...',
@@ -201,14 +201,14 @@ const translations = {
     // Difficulty labels
     diff_easy: 'קל', diff_medium: 'בינוני', diff_hard: 'קשה',
     // All filter
-    all: 'הכל',
+    all: 'הכול',
   },
 };
 
 const LangContext = createContext();
 
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'en');
+  const [lang, setLang] = useState(() => localStorage.getItem('lang') === 'he' ? 'he' : 'en');
 
   useEffect(() => {
     localStorage.setItem('lang', lang);
