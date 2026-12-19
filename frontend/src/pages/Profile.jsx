@@ -96,7 +96,7 @@ export default function Profile() {
       setProfile(p => ({ ...p, bio: bioText, username: trimmedUsername }));
       setEditBio(false);
     } catch (err) {
-      const msg = err.response?.data?.error || (lang === 'he' ? 'שגיאה בשמירה' : 'Failed to save');
+      const msg = (lang === 'he' ? 'לא הצלחנו לשמור את השינויים. אפשר לנסות שוב.' : (err.response?.data?.error || 'Failed to save'));
       setUsernameError(msg);
     }
   };
@@ -152,7 +152,7 @@ export default function Profile() {
           <div className="relative flex-shrink-0">
             <Avatar user={profile} size={76} />
             {isMe && (
-              <label className="absolute bottom-0 right-0 cursor-pointer"
+              <label className="absolute bottom-0 end-0 cursor-pointer"
                      style={{ background: '#8b5cf6', borderRadius: '50%', width: 24, height: 24,
                               display: 'flex', alignItems: 'center', justifyContent: 'center',
                               border: '2px solid #080810' }}>
@@ -177,7 +177,7 @@ export default function Profile() {
                 </div>
                 <textarea value={bioText} onChange={e => setBioText(e.target.value)}
                           rows={2} maxLength={500} style={{ resize: 'none', fontSize: '0.85rem', width: '100%' }}
-                          placeholder={lang === 'he' ? 'ביו...' : 'Bio...'} />
+                          dir="auto" placeholder={lang === 'he' ? 'כמה מילים עליי...' : 'Bio...'} />
                 <div className="flex gap-2 mt-1">
                   <button onClick={handleSaveBio} className="text-xs text-purple-400 font-semibold">{t('save')}</button>
                   <button onClick={() => { setEditBio(false); setUsernameError(''); }} className="text-xs text-white/30">{t('cancel')}</button>
